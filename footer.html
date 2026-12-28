@@ -134,6 +134,21 @@
     if(h1!=null){
       var h1txt=h1.innerText;
       if(h1txt.indexOf("Index of")===0){
+          h1.id="h1index";
+
+          crumbs=h1txt.split("/");
+          dirstr="/";
+          dstr="";
+          dstr+="<a href='"+dirstr+"'>"+dirstr+"</a>";
+          for(i=1;i<crumbs.length;i++){
+              var crumb=crumbs[i];
+              dirstr+=crumb+"/";
+              dstr+="&nbsp;&#12299;&nbsp;<a href='"+dirstr+"'>"+crumb+"</a>";
+
+              console.log(crumb);
+          }
+          h1.innerHTML=dstr;
+
           var mainpre=document.querySelector("pre");
 
           var style = document.createElement('style');          
