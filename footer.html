@@ -44,10 +44,38 @@
           h1{font-family:Arial Narrow; font-size:20px;margin-bottom:8px;}          
           `;
 
+    function sortFiles()
+    {
+        curr=localStorage.getItem("sortfield");
+        currdir=parseInt(localStorage.getItem("sortdir"));
+
+        // We sort files on every render
+        if(curr=="kind"){
+            files.sort(function compareKind(a, b) { if(a.type>b.type){return 1*currdir}else{return -1*currdir}});
+        }
+        if(curr=="name"){
+            files.sort(
+              function compareName(a, b) {
+                // If both are directories sort by name
+                if((a.type=="/")&&(b.type=="/")){
+                  if(a.name.toUpperCase()>b.name.toUpperCase()){ return 1*currdir}else{return -1*currdir}                
+                }
+                // If a is directory but b is not push A
+                if(a.type=="/") return -1;
+                // If b is directory but a is not pusn B
+                if(b.type=="/") return 1;
+                // Sort by criteria
+                if(a.name.toUpperCase()>b.name.toUpperCase()){ return 1*currdir}else{return -1*currdir}
+              }
+            ); 
+        }      
+    }
+    
     function sort(col)
     {
         curr=localStorage.getItem("sortfield");
         currdir=parseInt(localStorage.getItem("sortdir"));
+        console.log("Set sort: ",curr,currdir);
         if(col==curr){
             if(currdir=="1"){
                 currdir=-1;
@@ -58,9 +86,8 @@
         }else{
             localStorage.setItem("sortfield",col);
         }
-        if(col=="kind"){
-            files.sort(function compareKind(a, b) { if(a.type>b.type){return 1*currdir}else{return -1*currdir}});
-        }
+
+        sortFiles();
         render();
     }
 
@@ -108,7 +135,7 @@
             str+="<tr>";
             if(file.type=="png"){
                 str+="<td><img src='"+file.name+"' style='width:16px;height:16px;'>"
-            }else if(file.type==""){
+            }else if(file.type=="/"){
                 str+="<td><img src='/autoindex/foldericon.svg' style='width:16px;height:16px;'>"
             }else if(file.type=="html"){
                 str+="<td><img src='/autoindex/documenticon.svg' style='width:16px;height:18px;'>"
@@ -118,7 +145,11 @@
                 str+="<td></td>";
             }             
             str+="<td><a href='"+file.name+"'>"+file.name+"</a></td>";
-            str+="<td>"+file.type+"</td>";
+            if(file.type=="/"){
+                str+="<td></td>";
+            }else{
+                str+="<td>"+file.type+"</td>";
+            }
             str+="<td class='spec'>"+file.day+"</td>";
             str+="<td class='spec'>"+file.month+"</td>";
             str+="<td class='spec'>"+file.year+"</td>";
@@ -165,6 +196,10 @@
             if(innerfile.name.indexOf(".")>0){
                 innerfile.type=innerfile.name.substr(innerfile.name.lastIndexOf('.')+1);
             }
+            if (innerfile.name.substr(innerfile.name.length - 1)=="/"){
+                innerfile.type="/";
+            }
+            // Directories end in /
             for(var i=0;i<part.length;i++){
                 if(i==0){
                   var temptim=part[i];
@@ -196,6 +231,7 @@
           }
           mainpre.outerHTML="<div id='mainpre'></div>";
 
+          sortFiles();
           render();
       }
   } 
