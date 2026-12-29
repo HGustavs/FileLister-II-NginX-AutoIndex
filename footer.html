@@ -46,30 +46,32 @@
 
     function sortFiles()
     {
-        curr=localStorage.getItem("sortfield");
-        currdir=parseInt(localStorage.getItem("sortdir"));
+      curr=localStorage.getItem("sortfield");
+      currdir=parseInt(localStorage.getItem("sortdir"));
 
-        // We sort files on every render
-        if(curr=="kind"){
-            files.sort(function compareKind(a, b) { if(a.type>b.type){return 1*currdir}else{return -1*currdir}});
-        }
-        if(curr=="name"){
-            files.sort(
-              function compareName(a, b) {
-                // If both are directories sort by name
-                if((a.type=="/")&&(b.type=="/")){
-                  if(a.name.toUpperCase()>b.name.toUpperCase()){ return 1*currdir}else{return -1*currdir}                
-                }
-                // If a is directory but b is not push A
-                if(a.type=="/") return -1;
-                // If b is directory but a is not pusn B
-                if(b.type=="/") return 1;
-                // Sort by criteria
-                if(a.name.toUpperCase()>b.name.toUpperCase()){ return 1*currdir}else{return -1*currdir}
+      // We sort files on every render
+      files.sort(
+          function compareName(a, b) {
+              // If both are directories sort by name
+              if((a.type=="/")&&(b.type=="/")){
+                  if(curr=="kind") if(a.type>b.type){ return 1*currdir}else{return -1*currdir}
+                  if(curr=="name") if(a.name.toUpperCase()>b.name.toUpperCase()){ return 1*currdir}else{return -1*currdir}
+                  if(curr=="size") if(a.realsize>b.realsize){ return 1*currdir}else{return -1*currdir}
+                  if(curr=="date") if(a.filedate>b.filedate){ return 1*currdir}else{return -1*currdir}
               }
-            ); 
-        }      
-    }
+              // If a is directory but b is not push A
+              if(a.type=="/") return -1;
+              // If b is directory but a is not pusn B
+              if(b.type=="/") return 1;
+              // Sort by criteria
+
+              if(curr=="kind") if(a.type>b.type){ return 1*currdir}else{return -1*currdir}
+              if(curr=="name") if(a.name.toUpperCase()>b.name.toUpperCase()){ return 1*currdir}else{return -1*currdir}
+              if(curr=="size") if(a.realsize>b.realsize){ return 1*currdir}else{return -1*currdir}
+              if(curr=="date") if(a.filedate>b.filedate){ return 1*currdir}else{return -1*currdir}
+          }
+      ); 
+    }      
     
     function sort(col)
     {
@@ -153,9 +155,13 @@
             str+="<td class='spec'>"+file.day+"</td>";
             str+="<td class='spec'>"+file.month+"</td>";
             str+="<td class='spec'>"+file.year+"</td>";
-            str+="<td class='spec'>"+file.time+"</td>";            
-            str+="<td class='specr'>"+file.size+"</td>";
-            str+="<td class='spec'>"+file.unit+"</td>";
+            str+="<td class='spec'>"+file.time+"</td>";
+            if(isNaN(file.realsize)){
+                str+="<td class='specr'></td><td class='spec'></td>";                        
+            }else{
+                str+="<td class='specr'>"+file.size+"</td>";            
+                str+="<td class='spec'>"+file.unit+"</td>";
+            }            
             str+="</tr>";
         }
         str+="</table>";
@@ -200,17 +206,19 @@
                 innerfile.type="/";
             }
             // Directories end in /
+            var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
             for(var i=0;i<part.length;i++){
                 if(i==0){
                   var temptim=part[i];
                   innerfile.day=temptim.substr(0,2);
                   innerfile.month=temptim.substr(3,3);
                   innerfile.year=temptim.substr(7,4);
+                  innerfile.filedate=new Date(innerfile.year, months.indexOf(innerfile.month), innerfile.day, 0, 0);
                   innerfile.realsize=7;
                 }
                 if(i==1) innerfile.time=part[i];
                 if(part[i]!=""){
-                    innerfile.realsize=part[i];
+                    innerfile.realsize=parseInt(part[i]);
                 } 
                 
                 if(innerfile.realsize=="-"){
