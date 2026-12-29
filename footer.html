@@ -135,7 +135,7 @@
 
         for(file of files){
             str+="<tr>";
-            if(file.type=="png"){
+            if(file.type=="png"||file.type=="svg"||file.type=="jpg"||file.type=="jpeg"){
                 str+="<td><img src='"+file.name+"' style='width:16px;height:16px;'>"
             }else if(file.type=="/"){
                 str+="<td><img src='/autoindex/foldericon.svg' style='width:16px;height:16px;'>"
